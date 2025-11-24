@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>Title</title>
+    <script type="text/javascript" src="./md5.js"></script>
+
+    <style>
+        html, body {
+            padding: 0;
+            margin: 0 auto;
+
+            width: 100%;
+            height: 100%;
+            max-width: 400px;
+        }
+
+        .iframe_box {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+<div class="iframe_box">
+
+    <iframe src="https://gifts.fireflyplus.com/firefly-wall/" id="starWall"></iframe>
+
+    <script>
+        const starWall = document.getElementById('starWall')
+
+        const offerWallSecret = "05e98782776b44acb34d7f59d417f89b"
+        const time = Date.now()
+
+        // md5生成签名
+        const makeSign = (obj) => {
+            const objKey = Object.keys(obj);
+            objKey.sort()
+            let paramString = ""
+            objKey.map((key) => {
+                if (paramString !== "") paramString += "&"
+                paramString += key + "=" + obj[key]
+            })
+
+            console.log(paramString + offerWallSecret)
+
+            return hex_md5(paramString + offerWallSecret)
+        }
+
+        const info = {
+            appId: 'T801001',
+            placementId: 'T801001G05',
+            countryCode: 'US',
+            language: 'en',
+            userId: 99999999,
+            time: time,
+            extra: "",
+        }
+
+        // 返回通讯
+        window.addEventListener('message', event => {
+            if (event.data) {
+                const type = JSON.parse(event.data).type
+                console.log(type)
+                if (type === 'init') {
+                    // initUser通讯
+                    console.log("initPage")
+                    const params = {
+                        ...info,
+                        sign: makeSign(info)
+                    }
+                    console.log(params)
+
+                    starWall.contentWindow.postMessage(JSON.stringify(params), '*')
+                } else if (type === 'back') {
+                    console.log("closePage")
+                    window.location.href = 'index.html'
+                }
+            }
+        })
+
+    </script>
+
+</div>
+</body>
+</html>
